@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CourseSection from '../components/course/CourseSection.astro';
+import ActivitiesSection from '../components/activity/ActivitiesSection.astro';
+---
+
+<Layout title="Main Page">
+	<dir class="flex flex-row w-full">
+		<CourseSection title="Courses" />
+		<ActivitiesSection title='Tasks' />
+	</dir>
+</Layout>
+
+<script src="../scripts/validateAuth.ts"></script>

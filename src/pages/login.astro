@@ -1,0 +1,19 @@
+---
+import Empty from "../layouts/Empty.astro";
+import LoginForm from "../components/LoginForm.jsx";
+
+//const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+// if(Astro.cookies.get("AUTH_TOKEN")){
+//     return Astro.redirect('/');
+// }
+
+---
+
+<Empty title="Login">
+    <div class="flex items-center justify-center min-h-screen text-[16px] relative">
+        <div class="fixed bg-white shadow rounded p-4 w-full md:w-[75%] lg:w-[40%]"> 
+            <LoginForm client:load />
+        </div>
+    </div>
+</Empty>

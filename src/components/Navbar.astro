@@ -1,0 +1,123 @@
+---
+import { BsCaretUpFill } from "react-icons/bs";
+import { type User, type UserRole } from "../types/api";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+
+const getAuthCookie = (name: string): string =>{
+    if(Astro.cookies.get(name)){
+        return Astro.cookies.get(name)?.value || '';
+    }
+
+    return '';
+}
+
+const token: string = getAuthCookie('AUTH_TOKEN');
+
+let user: User | undefined;
+
+const response = await fetch('http://localhost:8080/api/v1/user/info', {
+    method: "GET",
+    headers: {
+        'Access-Control-Allow-Origin' : '*',
+        'Content-type' : 'application/json; charset=UTF-8',
+        'Authorization' :  `Bearer ${token}`
+    }
+}).then((ress) => ress.json())
+.then((res) => {
+    user = res as User;
+})
+.catch((e) => {
+    console.log(e);
+})
+---
+
+<nav class="flex justify-between fixed bg-white shadow w-full p-2 z-10 text-[1.25rem] h-20">
+    <h1 class="flex font-bold justify-center items-center">
+        {title}
+    </h1>
+    <div class="flex gap-x-2">
+        <ul class="hidden md:flex flex-row justify-center gap-x-2 text-black">
+            <li>
+                <a href="/" class="flex bg-transparent hover:bg-black hover:text-white py-1 px-4 rounded 
+                    justify-center items-center w-full h-full transition-colors delay-75 duration-75">
+                    {"Home"}
+                </a>
+            </li>
+            <li>
+                <a href="/course" 
+                    class="flex bg-transparent hover:bg-black hover:text-white py-1 px-4 rounded 
+                    justify-center items-center w-full h-full transition-colors delay-75 duration-75">
+                    {"Courses"}
+                </a>
+            </li>
+        </ul>
+
+        <profile-menu>
+            <div id="profile" class="flex h-full items-center justify-center px-2 rounded-full border shadow relative">
+                <div class="size-12">
+                    <img src=`data:image/png;base64,${user?.photo}` class="rounded-full" />
+                </div>
+                
+                <div class="flex flex-col px-4 text-[1rem]">
+                    <span>
+                        {user != undefined ? user.fullName : 'User'}
+                    </span>
+                    <span class="text-slate-400 text-[0.75em]">
+                        {user != undefined ? user.email : 'Email'}
+                    </span>
+                </div>
+                <div id="icon" class="flex justify-center items-center transform delay-100 transition">
+                    <BsCaretUpFill />
+                </div>
+
+                <div id="menu" class="hidden flex-col bg-white absolute top-0 shadow rounded border mt-16 
+                    w-full p-2 gap-1 text-[1rem]">
+                    <a href="/profile" id="btnProfile" class="w-full text-center bg-transparent hover:bg-black hover:text-white rounded p-1 transition delay-75 duration-75">
+                        Profile
+                    </a>
+                    <button id="btnLogout" class="bg-red-500 hover:bg-red-400 w-full rounded text-white p-1">
+                        Log out
+                    </button>
+                </div>
+            </div>
+        </profile-menu>
+    </div>
+</nav>
+
+<script>
+    import CookieManager from "./CookieManager";
+
+    class DropdownProfileMenu extends HTMLElement {
+        constructor(){
+            super();
+
+            const profile = this.querySelector('#profile');
+            const icon = this.querySelector('#icon')
+            const menu = this.querySelector('#menu');
+
+            const btnLogout = this.querySelector('#btnLogout');
+
+            profile?.addEventListener('mouseover', () => {
+                menu?.classList.replace('hidden', 'flex');
+                icon?.classList.add('rotate-180')
+            });
+
+            profile?.addEventListener('mouseout', () => {
+                menu?.classList.replace('flex', 'hidden')
+                icon?.classList.remove('rotate-180')
+            });
+
+            btnLogout?.addEventListener('click', () =>{
+                CookieManager.clearCookies();
+                window.location.href = '/login';
+            });
+        }
+    }
+
+    customElements.define('profile-menu', DropdownProfileMenu)
+</script>

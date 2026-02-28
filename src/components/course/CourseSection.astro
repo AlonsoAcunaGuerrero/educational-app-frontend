@@ -1,0 +1,36 @@
+---
+import CourseCard from './CourseCard.astro';
+import { type Course, type ListOfCourses } from '../../types/api';
+import { getListOfCourses } from '../../services/course';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+
+const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+const listOfCourses: ListOfCourses = await getListOfCourses(token);
+---
+
+<section class="flex flex-col w-full">
+    <h2 class="text-black text-[1.5em] font-bold">
+        {title}
+    </h2>
+
+    <div class="flex flex-col items-center w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mt-2 w-[90%]">
+            {
+                listOfCourses?.map((course: Course) => 
+                (<CourseCard
+                    idCourse={course.idCourse}
+                    logo={course.logo}
+                    name={course.name} 
+                    struct={course.struct}
+                    signature={course.signature} />
+                ))
+            }
+        </div>
+    </div>
+</section>

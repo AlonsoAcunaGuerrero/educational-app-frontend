@@ -1,0 +1,13 @@
+---
+type Props = {
+	title: string;
+	content: string;
+}
+
+const { title, content } = Astro.props;
+---
+
+<div class="flex flex-col border rounded gap-2">
+    <h3 class="font-bold text-[1.25rem] rouded-t bg-slate-300 p-2">{title.charAt(0).toUpperCase() + title.slice(1)}</h3>
+    <span class="rounded-b p-2">{content.charAt(0).toUpperCase() + content.slice(1)}</span>
+</div>

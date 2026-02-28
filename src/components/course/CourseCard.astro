@@ -1,0 +1,22 @@
+---
+import type { Course } from '../../types/api';
+
+type Props = Course
+
+const { idCourse, logo, name, signature } = Astro.props;
+---
+
+<a href=`/course/${idCourse}` class="flex flex-col bg-slate-100 rounded border shadow-sm 
+    hover:shadow hover:scale-105 
+    transition duration-100 delay-75">
+    <div class="flex w-full justify-center bg-white rounded-t p-2">
+        <img src={`data:image/png;base64,${logo}`} alt={name}
+        class="rounded-t h-[250px]" />
+    </div>
+    <h3 class="flex text-xl font-bold justify-center items-center p-2">
+        {name}
+    </h3>
+    <h2 class="flex text-lg justify-center items-center p-2">
+        {signature.name}
+    </h2>
+</a>

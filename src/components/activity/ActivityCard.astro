@@ -1,0 +1,19 @@
+---
+import type { Activity } from '../../types/api';
+
+type Props = Activity;
+
+const { idActivity, title, information, course, creationDate, openDate, closeDate} = Astro.props;
+---
+
+
+<a href=`/activity/${idActivity}` class='flex bg-slate-700 rounded p-2'>
+    <div class="flex flex-col w-full gap-2">
+        <span class="text-white ">
+            {title + " - " + idActivity}
+        </span>
+        <p class="flex bg-white rounded p-2">
+            {information?.description}
+        </p>
+    </div>
+</a>

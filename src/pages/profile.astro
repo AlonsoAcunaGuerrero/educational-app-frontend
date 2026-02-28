@@ -1,0 +1,110 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getListOfCourses } from "../services/course";
+import { type User, type Course, type ListOfCourses } from "../types/api";
+import { SiGmail } from "react-icons/si";
+import { HiOutlineMail } from "react-icons/hi";
+import { PiMicrosoftOutlookLogoFill } from "react-icons/pi";
+
+const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+let user: User | undefined;
+
+await fetch('http://localhost:8080/api/v1/user/info', {
+    method: "GET",
+    headers: {
+        'Access-Control-Allow-Origin' : '*',
+        'Content-type' : 'application/json; charset=UTF-8',
+        'Authorization' :  `Bearer ${token}`
+    }
+}).then((ress) => ress.json())
+.then((res) => {
+    user = {
+        idUser : res?.idUser,
+        fullName : res?.fullName,
+        dni : res?.dni,
+        birthdate : new Date(res?.birthdate),
+        email: res?.email,
+        photo: res?.photo,
+        role: res?.role
+    }
+})
+.catch((e) => {
+    console.log(e);
+});
+
+const emailProvider: String = user?.email?.substring(user?.email?.indexOf("@") + 1) || '';
+const listOfCourses: ListOfCourses = await getListOfCourses(token);
+---
+
+<Layout title="Profile">
+    <div class="flex flex-1 flex-col rounded border shadow">
+        <div class="bg-slate-200 w-full rounded-t border p-2">
+            <h1 class="text-[2rem] font-bold">{user?.fullName}</h1>
+            <span class="text-slate-500 text-[1.25rem]">{user?.role.name}</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row">
+            {/*User Info*/}
+            <div class="grid grid-cols-2 gap-2 p-2 w-full lg:w-3/5">
+                <label class="font-bold">Photo:</label>
+                <div class="flex flex-col justify-center items-center gap-4">
+                    <img src={`data:image/png;base64,${user?.photo}`} class="rounded-full w-[250px] ring-4 ring-black" />
+                    <button class="bg-black font-bold text-[1.75em] text-white py-1 px-4 rounded 
+                    ring-4 ring-black hover:bg-white hover:text-black transition delay-75 duration-75">
+                        Change Photo
+                    </button>
+                </div>
+
+                <label class="font-bold">Email:</label>
+                <div class="flex flex-row gap-1">
+                    <div class="text-[1.75rem] items-center justify-center p-1">
+                        {
+                            emailProvider ?
+                                emailProvider.includes("gmail") ?
+                                    <SiGmail /> 
+                                : 
+                                emailProvider.includes("outlook") ?
+                                    <PiMicrosoftOutlookLogoFill />
+                                : <HiOutlineMail />
+    
+                            : <HiOutlineMail />
+                        }
+                    </div>
+
+
+                    <span>{user?.email}</span>
+                </div>
+
+                <label class="font-bold">{"Birthdate:"}</label>
+                <span>{user?.birthdate.toLocaleDateString()}</span>
+            </div>
+
+            {/*List of Courses */}
+            <div class="flex flex-col p-2 h-full w-full lg:w-2/5">
+                <h2 class="text-[1.5rem] font-bold text-center">Courses</h2>
+                <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1  overflow-auto max-h-[500px]">
+                    {
+                        listOfCourses.map((course: Course) => 
+                        (
+                            <li class="flex flex-row p-1 w-full">
+                                <div class="flex w-[175px] justify-center">
+                                    <img src={"data:image/png;base64," + course.logo} alt={course.name}
+                                    class="object-contain">
+                                </div>
+
+                                <div class="flex flex-col p-1">
+                                    <span class="flex flex-row gap-2"><b>Name:</b>{course.name}</span>
+
+                                    <span class="flex flex-row gap-2"><b>Signature:</b>{course.signature.name}</span>
+                                </div>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<script src="../scripts/validateAuth.ts"></script>

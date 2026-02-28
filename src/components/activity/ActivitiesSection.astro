@@ -1,0 +1,50 @@
+---
+import type { ListOfActivities } from '../../types/api';
+import { getListOfActivities } from '../../services/activity';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+
+const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+const listOfActivities: ListOfActivities = await getListOfActivities(token);
+
+
+
+---
+
+<section class="hidden lg:flex flex-col w-1/4 h-[600px] rounded border">
+    <h2 class="bg-slate-200 text-black text-center text-[1.25em] font-bold rounded-t border p-1">
+        {title}
+    </h2>
+    <ul class="flex flex-col p-2 gap-2 w-full overflow-y-scroll">
+        {
+            listOfActivities?.map((activity) => (
+                <li class="flex flex-col text-black text-[0.8rem] bg-slate-200 ring-2 ring-slate-300 rounded gap-1 p-2">
+                    <a href=`/activity/${activity.idActivity}` 
+                        class="flex font-bold text-[1.25em]
+                        hover:border-b-2 hover:border-black mr-auto">
+                        {activity.title}
+                    </a>
+
+                    <span>Course: {activity.course.name}</span>
+
+                    <div class="flex flex-row gap-1">
+                        <div class="flex flex-col bg-green-300 justify-center items-center rounded p-1 w-full">
+                            <span>Open Date:</span>
+                            <span>{activity.openDate.toLocaleDateString()}</span>   
+                        </div>
+
+                        <div class="flex flex-col bg-green-300 justify-center items-center rounded p-1 w-full">
+                            <span>Close Date:</span>
+                            <span>{activity.closeDate.toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                </li>
+            ))
+        }
+    </ul>
+</section>

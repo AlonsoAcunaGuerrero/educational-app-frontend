@@ -1,0 +1,111 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DragDropFiles from '../../components/DragDropFiles';
+import { get } from '../../components/fetchAPI';
+import { type Activity } from '../../types/api';
+import { getActivityByID } from '../../services/activity';
+
+const { id } = Astro.params;
+
+const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+let activity: Activity | null = await getActivityByID(token, id || '');
+
+if(activity == null){
+    return Astro.redirect('/');
+}
+
+const isValidDate = (targetDate: Date | undefined) : boolean => {
+    let currentDate: Date = new Date(Date.now());
+
+    if(targetDate == undefined){
+        return false;
+    }
+
+    return currentDate.getTime() >= targetDate.getTime();
+}
+
+const isOpen: boolean = isValidDate(activity?.openDate);
+const isExpiredDate: boolean = isValidDate(activity?.closeDate);
+---
+
+<Layout title=`${activity?.course?.name} - ${activity?.title}`>
+    {/*Course Data*/}
+    <div class="flex flex-col w-full">
+        <h1 class="text-[2rem] font-bold">
+            {activity?.course?.name}
+        </h1>
+        <span class="text-[1.25rem] text-slate-400">
+            {activity?.course?.signature?.name}
+        </span>
+    </div>
+
+    {/*Activity Data*/}
+    <div class="flex flex-col shadow border rounded gap-2 p-2 mt-2">
+        {/*Title*/}
+        <h2 class="text-[2.25rem] font-bold w-full text-center">
+            {activity?.title}
+        </h2>
+
+        {/*Activity Info*/}
+        <section class="flex flex-col gap-2">
+            <h3 class="text-[1.75rem] font-bold">
+                Description:
+            </h3>
+
+            <p class="text-[1.25rem]">
+                {activity?.information?.description}
+            </p>
+
+            <section class="flex flex-col lg:flex-row w-full gap-2 text-[1.25rem]">
+                {/*Activity Dates*/}
+                <section class="flex flex-col bg-slate-700 text-white shadow border rounded gap-2 p-2 w-full lg:w-1/2">
+                    <h3 class="text-[1.25rem] font-bold">
+                        Information
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <span class="flex items-center">Creation Date:</span>
+                        <span class="p-2">{activity?.creationDate.toLocaleString()}</span>
+    
+                        <span class="flex items-center">Open Date:</span>
+                        <span class:list={
+                            [
+                                'rounded p-2',
+                                {
+                                    'bg-green-400': isOpen,
+                                    'bg-red-400': isOpen && isExpiredDate
+                                }
+                            ]
+                        }>{activity?.openDate.toLocaleString()}</span>
+                        
+                        <span class="flex items-center">Closed Date:</span>
+                        <span class:list={
+                            [
+                                'rounded p-2',
+                                {
+                                    'bg-green-400' : isOpen && !isExpiredDate,
+                                    'bg-red-400' : !isOpen || isExpiredDate
+                                }
+                            ]
+                        }>{activity?.closeDate.toLocaleString()}</span>
+                    </div>
+                </section>
+
+                {/*File Sections*/}
+                {
+                    isOpen && !isExpiredDate ?
+                    <section class="flex flex-col w-full lg:w-1/2">
+                        <h3 class="font-bold text-[1.5rem]">Files</h3>
+                        <DragDropFiles client:load />
+                    </section>
+                    :null
+                }
+            </section>
+        </section>
+
+        
+    </div>
+
+</Layout>
+
+<script src="../../scripts/validateAuth.ts"></script>

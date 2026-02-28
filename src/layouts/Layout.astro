@@ -1,0 +1,28 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Empty from './Empty.astro';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+
+// if(true){
+// 	return Astro.redirect('/login')
+// }
+
+---
+
+<Empty title={title}>
+	<div class="flex flex-col min-h-screen text-[16px]">
+		<Navbar title="University">
+
+		</Navbar>
+		
+		<main class="flex flex-col flex-1 mt-24 mb-2 px-4">
+			<slot />
+		</main>
+		
+	</div>
+</Empty>

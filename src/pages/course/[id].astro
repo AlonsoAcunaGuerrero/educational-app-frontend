@@ -1,0 +1,107 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ActivityCard from '../../components/activity/ActivityCard.astro';
+import InfoCard from '../../components/course/InfoCard.astro';
+import { type Activity, type Course, type ListOfActivities } from '../../types/api';
+import { getCourseByID } from '../../services/course';
+import { getListOfActivitiesByCourse } from '../../services/activity';
+
+const { id } = Astro.params;
+
+interface StructProp{
+    title: string
+    content: string
+}
+
+const getStructDataList = (obj: { [key: string]: any } | undefined): Array<StructProp> => {
+    if(obj == undefined){
+        return [];
+    }
+    let structList: Array<StructProp> = [];
+
+    for(let prop in obj){
+        if(obj.hasOwnProperty(prop)){
+            let struct: StructProp = {
+                title: prop,
+                content: obj[prop]
+            };
+
+            structList.push(struct);
+        }
+    }
+
+    return structList;
+}
+
+const token: string = Astro.cookies.get("AUTH_TOKEN")?.value || '';
+
+const course: Course | null = await getCourseByID(token, id || '');
+
+if(course == null){
+    return Astro.redirect('/');
+}
+
+const activities: ListOfActivities = await getListOfActivitiesByCourse(token, id || '');
+const structList: Array<StructProp> = getStructDataList(course?.struct.other);
+---
+
+<Layout title=`${course?.name || 'Course'}`>
+    <div class="flex flex-col w-full" transition:animate="slide">
+        <h1 class="text-[2rem] font-bold">
+            {course?.name}
+        </h1>
+        <span class="text-[1.25rem] text-slate-400">
+            {course?.signature?.name}
+        </span>
+    </div>
+
+    <div class="flex justify-center bg-white rounded-t p-2 w-full" transition:animate="slide">
+        <div class="flex flex-col md:flex-row gap-2 w-full lg:w-1/2 h-[350px]">
+            <img src={`data:image/png;base64,${course?.logo}`} alt={course?.name}
+                class="object-contain" />
+            <div class="flex flex-col gap-2 w-full">
+                <h3 class="font-bold text-[1.25rem]">Description</h3>
+                <span class="overflow-clip">{course?.struct.description}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col mt-6 gap-2">
+        <h3 class="font-bold text-[2rem]">INFORMATION</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-1">
+            {
+                structList.map((struct) =>
+                <InfoCard title={struct.title} content={struct.content} />)
+            }
+            
+        </div>
+        <a href=`/course/${id}/participants` 
+            class="text-center text-[1.25rem] text-slate-500 font-bold ring-2 ring-slate-500 rounded p-1
+            hover:ring-transparent hover:bg-slate-500 hover:text-white
+            transition delay-75 duration-75">
+            Participants
+        </a>
+    </div>
+
+    <div class="flex flex-col mt-6 gap-2">
+        <h3 class="font-bold text-[2rem]">ACTIVITIES</h3>
+        <div class="flex flex-col gap-4">
+            {
+                activities.length > 0 ? 
+                    activities.map((activity: Activity) =>(
+                    <ActivityCard
+                        idActivity={activity.idActivity} title={activity.title}
+                        information={activity.information} course={activity.course}
+                        creationDate={activity.creationDate} openDate={activity.openDate}
+                        closeDate={activity.closeDate} />
+                    ))
+                : 
+                <div class="flex justify-center items-center text-[2.5rem] p-2 ring-2 ring-slate-500 rounded w-full">
+                    Not Activities Enlisted.    
+                </div>
+            }
+        </div>
+    </div>
+</Layout>
+
+<script src="../../scripts/validateAuth.ts"></script>
